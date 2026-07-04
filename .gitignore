@@ -1,0 +1,23 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+
+# Vercel
+.vercel/
+
+# environment variables
+.env
+.env.local
+
+# logs
+*.log
+
+# editor
+.vscode/
+
+# cache
+.cache/
+# Temporary Vite files
+vite.config.ts.timestamp-*.mjs
