@@ -33,23 +33,23 @@ const About = () => {
   }, []);
 
   return (
-    <div className="pt-24 flex flex-col">
+    <div className="pt-20 sm:pt-24 flex flex-col">
       {/* Header Banner */}
-      <section className="py-24 bg-primary text-white relative overflow-hidden">
+      <section className="py-16 sm:py-24 bg-primary text-white relative overflow-hidden">
         <div className="absolute top-0 right-0 w-1/2 h-full bg-accent/8 -skew-x-12 transform translate-x-1/3" />
         <div className="absolute -bottom-20 -left-20 w-80 h-80 bg-white/5 rounded-full blur-3xl" />
         <div className="absolute top-10 right-10 w-48 h-48 bg-accent/10 rounded-full blur-3xl" />
         <div className="container mx-auto px-4 md:px-6 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 sm:gap-16 items-center">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-              <span className="inline-block py-1.5 px-4 rounded-full bg-white/10 text-accent text-xs font-bold uppercase tracking-wider mb-6 border border-white/10">
+              <span className="inline-block py-1.5 px-4 rounded-full bg-white/10 text-accent text-xs font-bold uppercase tracking-wider mb-4 sm:mb-6 border border-white/10">
                 Corporate Profile
               </span>
-              <h1 className="text-4xl md:text-5xl font-black mb-6 leading-tight">
+              <h1 className="text-3xl sm:text-4xl md:text-5xl font-black mb-4 sm:mb-6 leading-tight">
                 Building Tomorrow<br />
                 <span className="gradient-text">with Excellence</span>
               </h1>
-              <p className="text-white/70 text-lg leading-relaxed">
+              <p className="text-white/75 text-base sm:text-lg leading-relaxed">
                 Koremto General Trading PLC is Ethiopia's premier supplier of high-quality construction and household finishing materials — trusted by builders, developers, and homeowners nationwide.
               </p>
             </motion.div>
@@ -59,16 +59,16 @@ const About = () => {
               initial={{ opacity: 0, x: 30 }}
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.2 }}
-              className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-4"
+              className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3 sm:gap-4"
             >
               {STATS.map((stat, i) => (
-                <div key={i} className="flex items-center gap-5 bg-white/5 border border-white/10 rounded-2xl p-5 hover:bg-white/10 transition-colors">
-                  <div className="w-12 h-12 rounded-xl bg-accent/20 flex items-center justify-center text-accent shrink-0">
-                    <stat.icon size={22} />
+                <div key={i} className="flex items-center gap-4 sm:gap-5 bg-white/5 border border-white/10 rounded-2xl p-4 sm:p-5 hover:bg-white/10 transition-colors">
+                  <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-accent/20 flex items-center justify-center text-accent shrink-0">
+                    <stat.icon size={20} />
                   </div>
                   <div>
-                    <div className="text-3xl font-black text-white">{stat.value}</div>
-                    <div className="text-sm text-white/60 font-medium">{stat.label}</div>
+                    <div className="text-2xl sm:text-3xl font-black text-white">{stat.value}</div>
+                    <div className="text-xs sm:text-sm text-white/60 font-medium">{stat.label}</div>
                   </div>
                 </div>
               ))}
@@ -78,22 +78,22 @@ const About = () => {
       </section>
 
       {/* Company Story */}
-      <section className="py-24 bg-white">
+      <section className="py-16 sm:py-24 bg-white">
         <div className="container mx-auto px-4 md:px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 sm:gap-16 items-center">
             <motion.div
               initial={{ opacity: 0, x: -30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
             >
-              <span className="text-xs font-bold text-accent uppercase tracking-widest mb-3 block">About Koremto</span>
-              <h2 className="text-3xl md:text-4xl font-black text-primary mb-8">Our Legacy of Quality</h2>
-              <div className="space-y-5 text-slate-600 text-base leading-relaxed">
+              <span className="text-xs font-bold text-accent uppercase tracking-widest mb-2 sm:mb-3 block">About Koremto</span>
+              <h2 className="text-2xl sm:text-3xl md:text-4xl font-black text-primary mb-6 sm:mb-8">Our Legacy of Quality</h2>
+              <div className="space-y-4 sm:space-y-5 text-slate-600 text-sm sm:text-base leading-relaxed">
                 {aboutText.split('\n\n').map((paragraph, idx) => (
                   <p key={idx}>{paragraph}</p>
                 ))}
               </div>
-              <div className="mt-8 grid grid-cols-2 gap-4">
+              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
                 {[
                   'Internationally sourced products',
                   'Expert product guidance',
@@ -102,7 +102,7 @@ const About = () => {
                 ].map((item, i) => (
                   <div key={i} className="flex items-center gap-2">
                     <CheckCircle2 size={16} className="text-accent shrink-0" />
-                    <span className="text-sm font-semibold text-slate-700">{item}</span>
+                    <span className="text-xs sm:text-sm font-semibold text-slate-700">{item}</span>
                   </div>
                 ))}
               </div>
@@ -112,21 +112,21 @@ const About = () => {
               initial={{ opacity: 0, x: 30 }}
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
-              className="relative"
+              className="relative mt-6 lg:mt-0"
             >
-              <div className="absolute -inset-4 bg-gradient-to-br from-accent/20 to-primary/10 rounded-3xl -z-10 transform rotate-2" />
+              <div className="absolute -inset-3 sm:-inset-4 bg-gradient-to-br from-accent/20 to-primary/10 rounded-3xl -z-10 transform rotate-1 sm:rotate-2" />
               <img
                 src="/Hero2.jpg"
                 alt="Construction Project"
-                className="rounded-2xl shadow-2xl w-full h-[480px] object-cover"
+                className="rounded-2xl shadow-2xl w-full h-[300px] sm:h-[400px] md:h-[480px] object-cover"
               />
-              <div className="absolute -bottom-6 -left-6 bg-white py-5 px-7 rounded-2xl shadow-xl border border-slate-100">
-                <div className="flex items-center gap-4">
-                  <div className="text-4xl font-black text-accent">15+</div>
-                  <div className="text-xs font-bold text-primary uppercase tracking-wider leading-tight">Years of<br />Excellence</div>
+              <div className="absolute -bottom-4 left-3 sm:-bottom-6 sm:-left-6 bg-white py-3.5 px-5 sm:py-5 sm:px-7 rounded-2xl shadow-xl border border-slate-100">
+                <div className="flex items-center gap-3 sm:gap-4">
+                  <div className="text-3xl sm:text-4xl font-black text-accent">15+</div>
+                  <div className="text-[10px] sm:text-xs font-bold text-primary uppercase tracking-wider leading-tight">Years of<br />Excellence</div>
                 </div>
               </div>
-              <div className="absolute -top-4 -right-4 bg-accent text-white py-3 px-5 rounded-2xl shadow-lg font-bold text-sm">
+              <div className="absolute top-3 right-3 sm:-top-4 sm:-right-4 bg-accent text-white py-2 px-3.5 sm:py-3 sm:px-5 rounded-xl sm:rounded-2xl shadow-lg font-bold text-xs sm:text-sm">
                 ✓ Certified Quality
               </div>
             </motion.div>

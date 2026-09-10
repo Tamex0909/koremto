@@ -4,7 +4,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ShoppingBag, ChevronRight, Info, Search, HelpCircle, Inbox } from 'lucide-react';
+import { Info, Search, Inbox } from 'lucide-react';
 import { Product, PRODUCTS, CATEGORIES } from '@/lib/data';
 
 const Products = () => {
@@ -16,33 +16,66 @@ const Products = () => {
   const categoryParam = searchParams.get('category');
 
   useEffect(() => {
-    // Load products from localStorage or fall back to static data
+    // Load products from localStorage with static data sync so data.ts updates always reflect
     const storedProducts = localStorage.getItem('koremto_products');
     if (storedProducts) {
-      setProducts(JSON.parse(storedProducts));
+      try {
+        const parsed = JSON.parse(storedProducts) as Product[];
+        // Merge data.ts updates for static products, but prefer stored data if it exists
+        const synced = PRODUCTS.map(def => {
+          const stored = parsed.find((p) => p.id === def.id);
+          return stored ? { ...def, ...stored } : def;
+        });
+        // Include any custom admin-added products
+        const customAdded = parsed.filter((p) => !PRODUCTS.some(def => def.id === p.id));
+        const finalProducts = [...synced, ...customAdded];
+        setProducts(finalProducts);
+        localStorage.setItem('koremto_products', JSON.stringify(finalProducts));
+      } catch {
+        setProducts(PRODUCTS);
+      }
     } else {
       setProducts(PRODUCTS);
     }
-    
+
     const storedCats = localStorage.getItem('koremto_categories');
     if (storedCats) {
-      setCategories(JSON.parse(storedCats));
+      try {
+        const parsedCats = JSON.parse(storedCats) as string[];
+        const fixedCats = parsedCats.map(c => (c === 'Household Finished Materials' || c === 'House Hold') ? 'Plastic Household' : c);
+        if (!fixedCats.includes('Industrial Packaging')) {
+          fixedCats.push('Industrial Packaging');
+        }
+        setCategories(fixedCats);
+        localStorage.setItem('koremto_categories', JSON.stringify(fixedCats));
+      } catch {
+        setCategories([...CATEGORIES]);
+      }
     } else {
-      setCategories(CATEGORIES as any);
+      setCategories([...CATEGORIES]);
     }
   }, []);
 
   useEffect(() => {
     if (categoryParam) {
-      // Direct set active category from URL
-      setActiveCategory(categoryParam);
+      if (categoryParam === 'Household Finished Materials' || categoryParam === 'House Hold') {
+        setActiveCategory('Plastic Household');
+      } else {
+        setActiveCategory(categoryParam);
+      }
     }
   }, [categoryParam]);
 
   // Filter products by category AND search query
   const filteredProducts = products.filter((product) => {
-    const matchesCategory = activeCategory === 'All' || product.category === activeCategory;
-    
+    let matchesCategory = activeCategory === 'All' || product.category === activeCategory;
+    if (activeCategory === 'Plastic Household' && (product.category === 'Plastic Household' || product.id === 'ff-2')) {
+      matchesCategory = true;
+    }
+    if (activeCategory === 'Industrial Packaging' && product.category === 'Industrial Packaging') {
+      matchesCategory = true;
+    }
+
     const query = searchQuery.toLowerCase().trim();
     if (!query) return matchesCategory;
 
@@ -55,7 +88,7 @@ const Products = () => {
   });
 
   return (
-    <div className="pt-24 min-h-screen bg-slate-50/50">
+    <div className="pt-20 sm:pt-24 min-h-screen bg-slate-50/50">
       {/* ── Products Hero Header ── */}
       <section className="bg-[#081E3B] relative overflow-hidden">
         <div className="absolute inset-0 opacity-[0.04]"
@@ -64,27 +97,27 @@ const Products = () => {
         <div className="absolute -top-16 -right-16 w-72 h-72 bg-[#1E7F38]/20 rounded-full blur-3xl" />
 
         <div className="container mx-auto px-4 md:px-6 relative z-10">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-8 py-12">
-            <div className="flex flex-col gap-4">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-8 py-10 sm:py-12">
+            <div className="flex flex-col gap-3 sm:gap-4">
               <div className="flex items-center gap-2 text-white/40 text-[10px] font-bold uppercase tracking-widest">
                 <span>Home</span><span>/</span>
                 <span className="text-[#1E7F38]">Products</span>
               </div>
-              <h1 className="text-3xl md:text-4xl font-extrabold text-white leading-tight tracking-tight">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl font-extrabold text-white leading-tight tracking-tight">
                 OUR <span className="text-[#1E7F38]">PRODUCTS</span> CATALOG
               </h1>
-              <p className="text-white/60 text-sm font-semibold leading-relaxed max-w-lg">
-                Premium imported waterproofing, plastic tiles, adhesives and household materials — sourced from trusted global manufacturers.
+              <p className="text-white/70 text-xs sm:text-sm font-semibold leading-relaxed max-w-lg">
+                Premium plastic tiles, Sika waterproofing, adhesives, plastic household items, and industrial white packaging buckets for paint, chemical, and adhesives.
               </p>
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 pt-1">
                 <span className="inline-flex items-center gap-1.5 bg-[#1E7F38]/15 border border-[#1E7F38]/30 text-[#1E7F38] text-[10px] font-extrabold uppercase tracking-wider px-3 py-1.5 rounded-lg">
-                  <span className="w-1.5 h-1.5 rounded-full bg-[#1E7F38]" />15 Products Available
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#1E7F38]" />15+ Products Available
                 </span>
                 <span className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 text-white/70 text-[10px] font-extrabold uppercase tracking-wider px-3 py-1.5 rounded-lg">
                   <span className="w-1.5 h-1.5 rounded-full bg-white/50" />Official Sika Distributor
                 </span>
                 <span className="inline-flex items-center gap-1.5 bg-white/5 border border-white/10 text-white/70 text-[10px] font-extrabold uppercase tracking-wider px-3 py-1.5 rounded-lg">
-                  <span className="w-1.5 h-1.5 rounded-full bg-white/50" />Korean Imported Quality
+                  <span className="w-1.5 h-1.5 rounded-full bg-white/50" />Industrial Packaging Certified
                 </span>
               </div>
             </div>
@@ -112,22 +145,21 @@ const Products = () => {
       </section>
 
       {/* Catalog Main Content */}
-      <section className="py-12">
+      <section className="py-8 sm:py-12">
         <div className="container mx-auto px-4 md:px-6">
-          <div className="flex flex-col gap-8">
-            
-            {/* ── Filter Bar ── */}
-            <div className="bg-[#081E3B] rounded-2xl px-5 py-4 flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between shadow-lg">
+          <div className="flex flex-col gap-6 sm:gap-8">
 
-              {/* Category Pills */}
-              <div className="flex items-center gap-2 flex-wrap">
+            {/* ── Filter Bar ── */}
+            <div className="bg-[#081E3B] rounded-2xl p-4 sm:px-5 sm:py-4 flex flex-col lg:flex-row gap-4 items-stretch lg:items-center justify-between shadow-lg">
+
+              {/* Category Pills — Swipeable on mobile */}
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1 sm:pb-0 sm:flex-wrap">
                 <button
                   onClick={() => setActiveCategory('All')}
-                  className={`px-4 py-2 rounded-lg text-[11px] font-extrabold uppercase tracking-wider transition-all duration-200 ${
-                    activeCategory === 'All'
-                      ? 'bg-[#1E7F38] text-white shadow-md shadow-[#1E7F38]/30'
-                      : 'bg-white/10 text-white/70 hover:bg-white/20 hover:text-white'
-                  }`}
+                  className={`shrink-0 px-3.5 sm:px-4 py-2 rounded-lg text-[11px] font-extrabold uppercase tracking-wider transition-all duration-200 cursor-pointer ${activeCategory === 'All'
+                    ? 'bg-[#1E7F38] text-white shadow-md shadow-[#1E7F38]/30'
+                    : 'bg-white/10 text-white/70 hover:bg-white/20 hover:text-white'
+                    }`}
                 >
                   All Products
                 </button>
@@ -135,11 +167,10 @@ const Products = () => {
                   <button
                     key={cat}
                     onClick={() => setActiveCategory(cat)}
-                    className={`px-4 py-2 rounded-lg text-[11px] font-extrabold uppercase tracking-wider transition-all duration-200 whitespace-nowrap ${
-                      activeCategory === cat
-                        ? 'bg-[#1E7F38] text-white shadow-md shadow-[#1E7F38]/30'
-                        : 'bg-white/10 text-white/70 hover:bg-white/20 hover:text-white'
-                    }`}
+                    className={`shrink-0 px-3.5 sm:px-4 py-2 rounded-lg text-[11px] font-extrabold uppercase tracking-wider transition-all duration-200 whitespace-nowrap cursor-pointer ${activeCategory === cat
+                      ? 'bg-[#1E7F38] text-white shadow-md shadow-[#1E7F38]/30'
+                      : 'bg-white/10 text-white/70 hover:bg-white/20 hover:text-white'
+                      }`}
                   >
                     {cat}
                   </button>
@@ -154,7 +185,7 @@ const Products = () => {
                   placeholder="Search products..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full pl-9 pr-4 py-2.5 bg-white/10 border border-white/15 rounded-lg text-xs font-semibold text-white placeholder:text-white/40 focus:outline-none focus:border-[#1E7F38] focus:bg-white/15 transition-all"
+                  className="w-full pl-9 pr-4 py-2.5 bg-white/10 border border-white/15 rounded-lg text-base sm:text-xs font-semibold text-white placeholder:text-white/40 focus:outline-none focus:border-[#1E7F38] focus:bg-white/15 transition-all"
                 />
               </div>
             </div>
@@ -171,8 +202,9 @@ const Products = () => {
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, scale: 0.95 }}
                       transition={{ duration: 0.3 }}
+                      whileHover={{ y: -4 }}
                     >
-                      <Card className="h-full flex flex-col overflow-hidden group border-none shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-300 bg-white">
+                      <Card className="h-full flex flex-col overflow-hidden group border-none shadow-sm hover:shadow-xl transition-all duration-300 bg-white">
                         {/* Product Image */}
                         <div className="relative aspect-[16/10] overflow-hidden bg-white">
                           <img
@@ -181,10 +213,15 @@ const Products = () => {
                             className="w-full h-full object-contain p-4 transition-transform duration-700 group-hover:scale-105"
                           />
                           <div className="absolute inset-0 bg-gradient-to-t from-slate-950/20 to-transparent" />
-                          <div className="absolute top-4 left-4 flex gap-2">
-                            <Badge className="bg-white/95 text-primary hover:bg-white/100 border-none font-bold shadow-sm py-1.5 px-3 rounded-lg text-xs tracking-wide">
+                          <div className="absolute top-4 left-4 flex flex-wrap gap-1.5">
+                            <Badge className="bg-[#081E3B] text-white hover:bg-[#081E3B] border-none font-bold shadow-sm py-1.5 px-3 rounded-lg text-[10px] tracking-wide uppercase">
                               {product.subCategory}
                             </Badge>
+                            {product.category === 'Industrial Packaging' && (
+                              <Badge className="bg-[#1E7F38] text-white border-none font-bold shadow-sm py-1.5 px-2.5 rounded-lg text-[9px] tracking-wide uppercase">
+                                Paint, Chemical & Adhesives
+                              </Badge>
+                            )}
                             {product.isComingSoon && (
                               <Badge className="bg-amber-500 hover:bg-amber-600 text-white border-none font-bold shadow-sm py-1.5 px-3 rounded-lg text-xs tracking-wide">
                                 Coming Soon
@@ -202,7 +239,7 @@ const Products = () => {
                             <p className="text-sm text-slate-500 leading-relaxed mb-6 line-clamp-3">
                               {product.description}
                             </p>
-                            
+
                             {/* Features list */}
                             <div className="mb-6">
                               <h4 className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-3">Key Attributes:</h4>
@@ -224,7 +261,7 @@ const Products = () => {
                                 Coming Soon
                               </Button>
                             ) : (
-                              <Link 
+                              <Link
                                 to={`/request-quote?category=${encodeURIComponent(product.category)}&product=${encodeURIComponent(product.name)}`}
                                 className="flex-grow"
                               >
@@ -249,7 +286,7 @@ const Products = () => {
                 </AnimatePresence>
               </div>
             ) : (
-              <motion.div 
+              <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 className="bg-white rounded-3xl border border-slate-100 p-16 text-center shadow-sm max-w-lg mx-auto mt-8 flex flex-col items-center gap-6"
@@ -263,9 +300,9 @@ const Products = () => {
                     We couldn't find any products matching "{searchQuery}" under {activeCategory}. Please try checking your spelling or explore another category.
                   </p>
                 </div>
-                <Button 
+                <Button
                   onClick={() => { setSearchQuery(''); setActiveCategory('All'); }}
-                  variant="outline" 
+                  variant="outline"
                   className="rounded-xl border-slate-200"
                 >
                   Reset All Filters

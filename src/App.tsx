@@ -9,6 +9,8 @@ import Products from '@/pages/Products';
 import Gallery from '@/pages/Gallery';
 import Contact from '@/pages/Contact';
 import RequestQuote from '@/pages/RequestQuote';
+import PrivacyPolicy from '@/pages/PrivacyPolicy';
+import Terms from '@/pages/Terms';
 import Admin from '@/pages/Admin';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
@@ -109,6 +111,8 @@ function AppContent() {
           <Route path="/gallery" element={<Gallery />} />
           <Route path="/contact" element={<Contact />} />
           <Route path="/request-quote" element={<RequestQuote />} />
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/terms" element={<Terms />} />
           <Route path="/admin" element={<Admin />} />
         </Routes>
       </main>

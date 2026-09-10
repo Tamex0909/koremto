@@ -7,10 +7,8 @@ import {
   MessageSquareQuote, 
   LogOut, 
   Search, 
-  MoreHorizontal,
   CheckCircle,
   Clock,
-  AlertCircle,
   Plus,
   Edit2,
   Trash2,
@@ -19,10 +17,10 @@ import {
   Lock,
   ChevronRight,
   Eye,
-  FileText,
   Save,
   Globe,
-  X
+  X,
+  Menu
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
@@ -30,7 +28,50 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Product, CATEGORIES, PRODUCTS } from '@/lib/data';
 import { toast } from 'sonner';
+
+type AdminProduct = Omit<Product, 'category'> & {
+  category: string;
+};
+
+interface Quote {
+  id: number;
+  name: string;
+  email: string;
+  phone: string;
+  productCategory: string;
+  date: string;
+  status: string;
+  message: string;
+}
+
+interface GalleryItem {
+  title: string;
+  category: string;
+  url: string;
+}
+
+interface ProductForm {
+  name: string;
+  category: string;
+  subCategory: string;
+  description: string;
+  features: string;
+  image: string;
+  isComingSoon: boolean;
+}
+
+interface SettingsData {
+  heroHeadline: string;
+  heroSubheadline: string;
+  phone: string;
+  phone2: string;
+  email: string;
+  email2: string;
+  address: string;
+  aboutText: string;
+}
 
 const Admin = () => {
   // Authentication State
@@ -39,23 +80,23 @@ const Admin = () => {
   const [password, setPassword] = useState('');
   
   // Data States
-  const [quotes, setQuotes] = useState<any[]>([]);
-  const [products, setProducts] = useState<any[]>([]);
-  const [gallery, setGallery] = useState<any[]>([]);
+  const [quotes, setQuotes] = useState<Quote[]>([]);
+  const [products, setProducts] = useState<AdminProduct[]>([]);
+  const [gallery, setGallery] = useState<GalleryItem[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
-  const [settings, setSettings] = useState<any>({});
   
   // Navigation
   const [activeTab, setActiveTab] = useState('dashboard');
   const [searchQuery, setSearchQuery] = useState('');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Modals & Editors
-  const [selectedQuote, setSelectedQuote] = useState<any | null>(null);
+  const [selectedQuote, setSelectedQuote] = useState<Quote | null>(null);
   
   // Product Form State
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
-  const [editingProduct, setEditingProduct] = useState<any | null>(null);
-  const [productForm, setProductForm] = useState({
+  const [editingProduct, setEditingProduct] = useState<AdminProduct | null>(null);
+  const [productForm, setProductForm] = useState<ProductForm>({
     name: '',
     category: '',
     subCategory: '',
@@ -67,8 +108,8 @@ const Admin = () => {
 
   // Gallery Form State
   const [isGalleryModalOpen, setIsGalleryModalOpen] = useState(false);
-  const [editingGallery, setEditingGallery] = useState<any | null>(null);
-  const [galleryForm = { title: '', category: '', url: '' }, setGalleryForm] = useState({
+  const [editingGallery, setEditingGallery] = useState<GalleryItem | null>(null);
+  const [galleryForm, setGalleryForm] = useState<GalleryItem>({
     title: '',
     category: '',
     url: ''
@@ -92,43 +133,91 @@ const Admin = () => {
   // Load Database on Mount
   useEffect(() => {
     // Auth Check
-    const authStatus = localStorage.getItem('koremto_admin_logged_in') === 'true';
+    const authFlag = localStorage.getItem('koremto_admin_logged_in');
+    const authStatus = authFlag === 'true';
+
     setIsLoggedIn(authStatus);
 
     // Load Data
-    const storedQuotes = JSON.parse(localStorage.getItem('koremto_quotes') || '[]');
-    const storedProducts = JSON.parse(localStorage.getItem('koremto_products') || '[]');
-    const storedGallery = JSON.parse(localStorage.getItem('koremto_gallery') || '[]');
-    const storedCats = JSON.parse(localStorage.getItem('koremto_categories') || '[]');
-    const storedSettings = JSON.parse(localStorage.getItem('koremto_settings') || '{}');
+    const storedQuotes = localStorage.getItem('koremto_quotes');
+    const storedProducts = localStorage.getItem('koremto_products');
+    const storedGallery = localStorage.getItem('koremto_gallery');
+    const storedCats = localStorage.getItem('koremto_categories');
+    const storedSettings = localStorage.getItem('koremto_settings');
 
-    setQuotes(storedQuotes);
-    setProducts(storedProducts);
-    setGallery(storedGallery);
-    setCategories(storedCats);
-    setSettings(storedSettings);
+    let parsedQuotes: Quote[] = [];
+    let parsedProducts: AdminProduct[] = [];
+    let parsedGallery: GalleryItem[] = [];
+    let parsedCats: string[] = [];
+    let parsedSettings: SettingsData = {
+      heroHeadline: '',
+      heroSubheadline: '',
+      phone: '',
+      phone2: '',
+      email: '',
+      email2: '',
+      address: '',
+      aboutText: ''
+    };
+
+    try {
+      parsedQuotes = storedQuotes ? JSON.parse(storedQuotes) as Quote[] : [];
+    } catch {
+      parsedQuotes = [];
+    }
+
+    try {
+      parsedProducts = storedProducts ? JSON.parse(storedProducts) as AdminProduct[] : PRODUCTS as AdminProduct[];
+    } catch {
+      parsedProducts = PRODUCTS as AdminProduct[];
+    }
+
+    try {
+      parsedGallery = storedGallery ? JSON.parse(storedGallery) as GalleryItem[] : [];
+    } catch {
+      parsedGallery = [];
+    }
+
+    try {
+      parsedCats = storedCats ? JSON.parse(storedCats) as string[] : [...CATEGORIES];
+    } catch {
+      parsedCats = [...CATEGORIES];
+    }
+
+    try {
+      parsedSettings = storedSettings ? JSON.parse(storedSettings) as SettingsData : parsedSettings;
+    } catch {
+      // If settings data is malformed, fall back to defaults.
+    }
+
+    setQuotes(parsedQuotes);
+    setProducts(parsedProducts);
+    setGallery(parsedGallery);
+    setCategories(parsedCats);
 
     setSettingsForm({
-      heroHeadline: storedSettings.heroHeadline || '',
-      heroSubheadline: storedSettings.heroSubheadline || '',
-      phone: storedSettings.phone || '',
-      phone2: storedSettings.phone2 || '',
-      email: storedSettings.email || '',
-      email2: storedSettings.email2 || '',
-      address: storedSettings.address || '',
-      aboutText: storedSettings.aboutText || ''
+      heroHeadline: parsedSettings.heroHeadline || '',
+      heroSubheadline: parsedSettings.heroSubheadline || '',
+      phone: parsedSettings.phone || '',
+      phone2: parsedSettings.phone2 || '',
+      email: parsedSettings.email || '',
+      email2: parsedSettings.email2 || '',
+      address: parsedSettings.address || '',
+      aboutText: parsedSettings.aboutText || ''
     });
   }, []);
 
   // Save changes to localStorage helper
-  const updateLocalStorage = (key: string, data: any) => {
+  const updateLocalStorage = (key: string, data: unknown) => {
     localStorage.setItem(key, JSON.stringify(data));
   };
 
   // Auth Handler
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    if (username.trim() === 'admin' && password === 'admin') {
+    const credsMatch = username.trim() === 'admin' && password === 'admin';
+
+    if (credsMatch) {
       localStorage.setItem('koremto_admin_logged_in', 'true');
       setIsLoggedIn(true);
       toast.success('Logged in successfully', { description: 'Welcome to Koremto Management Console' });
@@ -167,7 +256,7 @@ const Admin = () => {
     setEditingProduct(null);
     setProductForm({
       name: '',
-      category: categories[0] || 'Plastic Tiles',
+      category: categories[0] || CATEGORIES[0] || 'Plastic Tiles',
       subCategory: '',
       description: '',
       features: '',
@@ -177,7 +266,7 @@ const Admin = () => {
     setIsProductModalOpen(true);
   };
 
-  const handleOpenEditProduct = (prod: any) => {
+  const handleOpenEditProduct = (prod: AdminProduct) => {
     setEditingProduct(prod);
     setProductForm({
       name: prod.name,
@@ -263,7 +352,7 @@ const Admin = () => {
     setIsGalleryModalOpen(true);
   };
 
-  const handleOpenEditGallery = (item: any) => {
+  const handleOpenEditGallery = (item: GalleryItem) => {
     setEditingGallery(item);
     setGalleryForm({
       title: item.title,
@@ -304,7 +393,7 @@ const Admin = () => {
     setIsGalleryModalOpen(false);
   };
 
-  const handleDeleteGallery = (item: any) => {
+  const handleDeleteGallery = (item: GalleryItem) => {
     if (confirm('Delete this gallery photo?')) {
       const filtered = gallery.filter(g => !(g.url === item.url && g.title === item.title));
       setGallery(filtered);
@@ -333,7 +422,6 @@ const Admin = () => {
   // Content Settings Management
   const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
-    setSettings(settingsForm);
     updateLocalStorage('koremto_settings', settingsForm);
     toast.success('Website content settings updated successfully!', {
       description: 'Changes are now live across all pages.'
@@ -431,8 +519,67 @@ const Admin = () => {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 flex font-sans">
+    <div className="min-h-screen bg-slate-50 flex flex-col md:flex-row font-sans">
       
+      {/* Mobile Top Header */}
+      <div className="md:hidden bg-[#0F3D5E] text-white p-4 flex items-center justify-between border-b border-[#082a42] sticky top-0 z-40">
+        <div className="flex items-center gap-2.5">
+          <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center p-1 shrink-0">
+            <img src="/logo (2).jpg" alt="Logo" className="w-full h-full object-contain" />
+          </div>
+          <span className="font-bold text-sm tracking-tight text-white">KOREMTO ADMIN</span>
+        </div>
+        <button
+          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+          className="p-2 text-white/80 hover:text-white rounded-lg focus:outline-none cursor-pointer"
+        >
+          {isMobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
+        </button>
+      </div>
+
+      {/* Mobile Dropdown Menu */}
+      {isMobileMenuOpen && (
+        <div className="md:hidden bg-[#0F3D5E] text-white p-4 border-b border-[#082a42] space-y-2 sticky top-[65px] z-40 shadow-xl">
+          {[
+            { id: 'dashboard', label: 'Dashboard', icon: <LayoutDashboard size={18} /> },
+            { id: 'quotes', label: 'Quote Inquiries', icon: <MessageSquareQuote size={18} />, badge: quotes.filter(q => q.status === 'Pending').length },
+            { id: 'products', label: 'Manage Products', icon: <Package size={18} /> },
+            { id: 'gallery', label: 'Manage Gallery', icon: <ImageIcon size={18} /> },
+            { id: 'settings', label: 'Website Settings', icon: <SettingsIcon size={18} /> },
+          ].map((item) => (
+            <button
+              key={item.id}
+              onClick={() => { setActiveTab(item.id); setSearchQuery(''); setIsMobileMenuOpen(false); }}
+              className={`w-full flex items-center justify-between px-4 py-3 rounded-xl text-sm font-bold transition-all cursor-pointer ${
+                activeTab === item.id
+                  ? 'bg-accent text-white shadow-md'
+                  : 'text-white/70 hover:bg-white/5 hover:text-white'
+              }`}
+            >
+              <div className="flex items-center gap-3">
+                {item.icon}
+                {item.label}
+              </div>
+              {item.badge && item.badge > 0 ? (
+                <span className="bg-red-500 text-white text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">
+                  {item.badge}
+                </span>
+              ) : null}
+            </button>
+          ))}
+          <div className="pt-2 border-t border-white/10">
+            <Button
+              onClick={() => { handleLogout(); setIsMobileMenuOpen(false); }}
+              variant="ghost"
+              className="w-full justify-start gap-3 text-white/60 hover:text-white hover:bg-white/5 rounded-xl cursor-pointer"
+            >
+              <LogOut size={18} />
+              Logout Account
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Sidebar Navigation */}
       <aside className="w-64 bg-[#0F3D5E] text-white hidden md:flex flex-col shrink-0 border-r border-[#082a42]">
         <div className="p-6 border-b border-white/10 flex items-center justify-between bg-slate-950/20">
@@ -549,43 +696,45 @@ const Admin = () => {
                 <CardDescription className="text-xs font-semibold">Immediate attention items waiting review</CardDescription>
               </CardHeader>
               <CardContent className="p-0">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="font-bold text-slate-600">Customer</TableHead>
-                      <TableHead className="font-bold text-slate-600">Category</TableHead>
-                      <TableHead className="font-bold text-slate-600">Date</TableHead>
-                      <TableHead className="font-bold text-slate-600">Status</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {quotes.filter(q => q.status === 'Pending').length > 0 ? (
-                      quotes.filter(q => q.status === 'Pending').slice(0, 5).map((quote) => (
-                        <TableRow key={quote.id} className="hover:bg-slate-50/50 cursor-pointer" onClick={() => setSelectedQuote(quote)}>
-                          <TableCell className="font-bold text-slate-900">{quote.name}</TableCell>
-                          <TableCell>
-                            <Badge variant="outline" className="text-primary border-primary/20 bg-primary/5">
-                              {quote.productCategory}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-slate-500 text-sm font-semibold">{quote.date}</TableCell>
-                          <TableCell>
-                            <Badge className="bg-amber-100 text-amber-800 border-none font-bold">
-                              {quote.status}
-                            </Badge>
+                <div className="overflow-x-auto">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="font-bold text-slate-600">Customer</TableHead>
+                        <TableHead className="font-bold text-slate-600">Category</TableHead>
+                        <TableHead className="font-bold text-slate-600">Date</TableHead>
+                        <TableHead className="font-bold text-slate-600">Status</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {quotes.filter(q => q.status === 'Pending').length > 0 ? (
+                        quotes.filter(q => q.status === 'Pending').slice(0, 5).map((quote) => (
+                          <TableRow key={quote.id} className="hover:bg-slate-50/50 cursor-pointer" onClick={() => setSelectedQuote(quote)}>
+                            <TableCell className="font-bold text-slate-900">{quote.name}</TableCell>
+                            <TableCell>
+                              <Badge variant="outline" className="text-primary border-primary/20 bg-primary/5">
+                                {quote.productCategory}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-slate-500 text-sm font-semibold">{quote.date}</TableCell>
+                            <TableCell>
+                              <Badge className="bg-amber-100 text-amber-800 border-none font-bold">
+                                {quote.status}
+                              </Badge>
+                            </TableCell>
+                          </TableRow>
+                        ))
+                      ) : (
+                        <TableRow>
+                          <TableCell colSpan={4} className="h-44 text-center text-slate-400 font-bold">
+                            <CheckCircle className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
+                            Zero pending inquiries! All items processed.
                           </TableCell>
                         </TableRow>
-                      ))
-                    ) : (
-                      <TableRow>
-                        <TableCell colSpan={4} className="h-44 text-center text-slate-400 font-bold">
-                          <CheckCircle className="w-8 h-8 text-emerald-500 mx-auto mb-2" />
-                          Zero pending inquiries! All items processed.
-                        </TableCell>
-                      </TableRow>
-                    )}
-                  </TableBody>
-                </Table>
+                      )}
+                    </TableBody>
+                  </Table>
+                </div>
               </CardContent>
             </Card>
 
@@ -634,73 +783,75 @@ const Admin = () => {
         {activeTab === 'quotes' && (
           <Card className="border-none shadow-sm bg-white rounded-2xl overflow-hidden">
             <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="font-bold">Customer Name</TableHead>
-                    <TableHead className="font-bold">Contact Coordinates</TableHead>
-                    <TableHead className="font-bold">Category Requested</TableHead>
-                    <TableHead className="font-bold">Date Received</TableHead>
-                    <TableHead className="font-bold">Status</TableHead>
-                    <TableHead className="text-right font-bold pr-6">Action</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {filteredQuotes.length > 0 ? (
-                    filteredQuotes.map((quote) => (
-                      <TableRow key={quote.id} className="hover:bg-slate-50/50">
-                        <TableCell className="font-bold text-slate-900">{quote.name}</TableCell>
-                        <TableCell className="text-slate-500 font-semibold text-xs leading-normal py-3">
-                          {quote.email}
-                          <div className="text-slate-400 font-bold mt-0.5">{quote.phone}</div>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="text-[#0F3D5E] border-primary/20 bg-primary/5">
-                            {quote.productCategory}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-slate-500 font-semibold text-sm">{quote.date}</TableCell>
-                        <TableCell>
-                          <span className={`inline-block py-1 px-3 rounded-full text-xs font-bold uppercase tracking-wider ${
-                            quote.status === 'Pending' ? 'bg-amber-100 text-amber-800' :
-                            quote.status === 'Contacted' ? 'bg-blue-100 text-blue-800' :
-                            quote.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' :
-                            'bg-slate-100 text-slate-800'
-                          }`}>
-                            {quote.status}
-                          </span>
-                        </TableCell>
-                        <TableCell className="text-right pr-6">
-                          <div className="flex justify-end gap-2">
-                            <Button 
-                              onClick={() => setSelectedQuote(quote)} 
-                              size="icon" 
-                              variant="outline" 
-                              className="h-9 w-9 rounded-lg border-slate-200 text-[#0F3D5E] hover:bg-slate-50 cursor-pointer"
-                            >
-                              <Eye size={16} />
-                            </Button>
-                            <Button 
-                              onClick={() => handleDeleteQuote(quote.id)} 
-                              size="icon" 
-                              variant="outline" 
-                              className="h-9 w-9 rounded-lg border-red-100 text-red-500 hover:bg-red-50 cursor-pointer"
-                            >
-                              <Trash2 size={16} />
-                            </Button>
-                          </div>
+              <div className="overflow-x-auto">
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead className="font-bold">Customer Name</TableHead>
+                      <TableHead className="font-bold">Contact Coordinates</TableHead>
+                      <TableHead className="font-bold">Category Requested</TableHead>
+                      <TableHead className="font-bold">Date Received</TableHead>
+                      <TableHead className="font-bold">Status</TableHead>
+                      <TableHead className="text-right font-bold pr-6">Action</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {filteredQuotes.length > 0 ? (
+                      filteredQuotes.map((quote) => (
+                        <TableRow key={quote.id} className="hover:bg-slate-50/50">
+                          <TableCell className="font-bold text-slate-900">{quote.name}</TableCell>
+                          <TableCell className="text-slate-500 font-semibold text-xs leading-normal py-3">
+                            {quote.email}
+                            <div className="text-slate-400 font-bold mt-0.5">{quote.phone}</div>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="text-[#0F3D5E] border-primary/20 bg-primary/5">
+                              {quote.productCategory}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-slate-500 font-semibold text-sm">{quote.date}</TableCell>
+                          <TableCell>
+                            <span className={`inline-block py-1 px-3 rounded-full text-xs font-bold uppercase tracking-wider ${
+                              quote.status === 'Pending' ? 'bg-amber-100 text-amber-800' :
+                              quote.status === 'Contacted' ? 'bg-blue-100 text-blue-800' :
+                              quote.status === 'Completed' ? 'bg-emerald-100 text-emerald-800' :
+                              'bg-slate-100 text-slate-800'
+                            }`}>
+                              {quote.status}
+                            </span>
+                          </TableCell>
+                          <TableCell className="text-right pr-6">
+                            <div className="flex justify-end gap-2">
+                              <Button 
+                                onClick={() => setSelectedQuote(quote)} 
+                                size="icon" 
+                                variant="outline" 
+                                className="h-9 w-9 rounded-lg border-slate-200 text-[#0F3D5E] hover:bg-slate-50 cursor-pointer"
+                              >
+                                <Eye size={16} />
+                              </Button>
+                              <Button 
+                                onClick={() => handleDeleteQuote(quote.id)} 
+                                size="icon" 
+                                variant="outline" 
+                                className="h-9 w-9 rounded-lg border-red-100 text-red-500 hover:bg-red-50 cursor-pointer"
+                              >
+                                <Trash2 size={16} />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    ) : (
+                      <TableRow>
+                        <TableCell colSpan={6} className="h-44 text-center text-slate-400 font-medium">
+                          No matching quote requests found.
                         </TableCell>
                       </TableRow>
-                    ))
-                  ) : (
-                    <TableRow>
-                      <TableCell colSpan={6} className="h-44 text-center text-slate-400 font-medium">
-                        No matching quote requests found.
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
+                    )}
+                  </TableBody>
+                </Table>
+              </div>
             </CardContent>
           </Card>
         )}

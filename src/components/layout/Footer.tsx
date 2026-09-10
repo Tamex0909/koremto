@@ -13,8 +13,9 @@ const Footer = () => {
 
   const productLinks = [
     { name: 'Plastic Tiles', path: '/products?category=Plastic%20Tiles' },
-    { name: 'House Hold ', path: '/products?category=Household%20Finished%20Materials' },
-    { name: 'Water Hose', path: '/products' },
+    { name: 'Plastic Household', path: '/products?category=Plastic%20Household' },
+    { name: 'Sika Waterproofing', path: '/products?category=Sika%20Waterproofing' },
+    { name: 'Adhesives', path: '/products?category=Adhesives' },
   ];
 
   const supportLinks = [
@@ -25,10 +26,10 @@ const Footer = () => {
   return (
     <footer className="bg-[#051429] text-white py-12 border-t border-[#0d2647]">
       <div className="container mx-auto px-4 md:px-6">
-        
+
         {/* Main Footer Links */}
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 mb-12">
-          
+
           {/* Logo and info */}
           <div className="md:col-span-4 space-y-4">
             <Link to="/" className="flex items-center group">
@@ -39,7 +40,7 @@ const Footer = () => {
               />
             </Link>
           </div>
-          
+
           {/* Company links */}
           <div className="md:col-span-2 space-y-4">
             <h4 className="text-[10px] font-extrabold uppercase tracking-wider text-white/50">COMPANY</h4>
@@ -53,7 +54,7 @@ const Footer = () => {
               ))}
             </ul>
           </div>
-          
+
           {/* Product links */}
           <div className="md:col-span-3 space-y-4">
             <h4 className="text-[10px] font-extrabold uppercase tracking-wider text-white/50">PRODUCTS</h4>
@@ -67,7 +68,7 @@ const Footer = () => {
               ))}
             </ul>
           </div>
-          
+
           {/* Support links */}
           <div className="md:col-span-3 space-y-4">
             <h4 className="text-[10px] font-extrabold uppercase tracking-wider text-white/50">SUPPORT</h4>
@@ -83,7 +84,7 @@ const Footer = () => {
           </div>
 
         </div>
-        
+
         {/* Bottom Bar */}
         <div className="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-4 text-[10px] text-white/40">
           <p>© {year} Finishing Material. All Rights Reserved.</p>
